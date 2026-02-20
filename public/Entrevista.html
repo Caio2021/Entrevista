@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LW Tecnologia – Processo Seletivo</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root{
+  --navy:#0a1628;--navy2:#0f2040;--blue:#1152a8;--cyan:#00b4d8;--cyan2:#00d4f7;
+  --text:#c8d6e8;--textdim:#7a97b8;--card:rgba(15,32,64,0.85);--border:rgba(0,180,216,0.2);
+  --gold:#f4b942;--green:#27ae60;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background:var(--navy);color:var(--text);
+  font-family:'Source Sans 3',sans-serif;min-height:100vh;
+  background-image:
+    radial-gradient(ellipse at 10% 20%,rgba(17,82,168,.18) 0%,transparent 50%),
+    radial-gradient(ellipse at 90% 80%,rgba(0,180,216,.12) 0%,transparent 50%),
+    repeating-linear-gradient(90deg,transparent,transparent 59px,rgba(0,180,216,.03) 60px),
+    repeating-linear-gradient(0deg,transparent,transparent 59px,rgba(0,180,216,.03) 60px);
+}
+
+/* HEADER */
+header{background:linear-gradient(135deg,#0a1628,#0d1e3a,#0a1628);border-bottom:2px solid var(--cyan);position:relative;overflow:hidden;}
+.header-inner{max-width:980px;margin:0 auto;padding:24px 32px;display:flex;align-items:center;gap:20px;position:relative;}
+.logo-box{width:68px;height:68px;background:linear-gradient(135deg,var(--blue),var(--cyan));border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Rajdhani',sans-serif;font-size:21px;font-weight:700;color:#fff;letter-spacing:1px;box-shadow:0 0 24px rgba(0,180,216,.4);flex-shrink:0;}
+.header-titles h1{font-family:'Rajdhani',sans-serif;font-size:26px;font-weight:700;color:#fff;letter-spacing:2px;text-transform:uppercase;}
+.header-titles h1 span{color:var(--cyan);}
+.header-titles p{font-size:12px;color:var(--textdim);letter-spacing:3px;text-transform:uppercase;margin-top:3px;}
+.badge-process{margin-left:auto;background:rgba(0,180,216,.12);border:1px solid var(--cyan);color:var(--cyan);padding:8px 16px;border-radius:6px;font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;text-align:center;white-space:nowrap;}
+
+/* MAIN */
+main{max-width:980px;margin:0 auto;padding:28px 32px;}
+.sec-label{font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:600;letter-spacing:4px;text-transform:uppercase;color:var(--cyan);margin-bottom:14px;display:flex;align-items:center;gap:10px;}
+.sec-label::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent);}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:20px;backdrop-filter:blur(8px);position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:.5;}
+
+/* CANDIDATE INFO */
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.field-group label{display:block;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);margin-bottom:6px;}
+.field-group input{width:100%;background:rgba(10,22,40,.8);border:1px solid var(--border);border-radius:6px;padding:9px 12px;color:var(--text);font-family:'Source Sans 3',sans-serif;font-size:13px;outline:none;transition:border-color .2s;}
+.field-group input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,180,216,.1);}
+.field-group input::placeholder{color:var(--textdim);}
+.print-field,.print-obs{display:none;}
+
+/* IMPORT / DOWNLOAD BAR */
+.tools-bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:20px;background:rgba(10,22,40,.6);border:1px solid var(--border);border-radius:10px;padding:16px 20px;}
+.tools-bar-label{font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--textdim);flex:1;min-width:140px;}
+.btn-tool{padding:9px 20px;border-radius:7px;border:none;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:7px;}
+.btn-dl{background:linear-gradient(135deg,#1a6b37,var(--green));color:#fff;box-shadow:0 3px 14px rgba(39,174,96,.3);}
+.btn-dl:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(39,174,96,.4);}
+.btn-upload{background:rgba(17,82,168,.25);border:1.5px solid rgba(17,82,168,.6);color:#90b4e8;}
+.btn-upload:hover{background:rgba(17,82,168,.4);border-color:var(--cyan);color:var(--cyan2);}
+.upload-status{font-size:12px;color:var(--textdim);display:flex;align-items:center;gap:6px;}
+.upload-status.ok{color:var(--green);}
+.upload-status.err{color:#e53e3e;}
+#fileInput{display:none;}
+
+/* QUESTION CARD */
+.q-card{background:rgba(10,22,40,.7);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:16px;position:relative;}
+.q-header{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px;}
+.q-num{width:34px;height:34px;flex-shrink:0;background:linear-gradient(135deg,var(--blue),var(--cyan));border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;color:#fff;box-shadow:0 0 10px rgba(0,180,216,.3);}
+.q-title{font-family:'Rajdhani',sans-serif;font-size:17px;font-weight:700;color:#fff;flex:1;}
+.q-question{font-size:13px;color:var(--text);line-height:1.65;margin-bottom:14px;font-style:italic;background:rgba(0,180,216,.05);border:1px solid rgba(0,180,216,.1);border-radius:6px;padding:10px 13px;}
+.q-competencias{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;}
+.comp-tag{font-size:11px;background:rgba(17,82,168,.3);border:1px solid rgba(17,82,168,.5);color:#90b4e8;padding:3px 9px;border-radius:20px;font-weight:600;letter-spacing:.4px;}
+.rating-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.rating-label{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--textdim);}
+.stars{display:flex;gap:5px;}
+.star{width:30px;height:30px;cursor:pointer;color:rgba(255,255,255,.15);font-size:26px;transition:color .15s,transform .1s;user-select:none;line-height:1;}
+.star:hover,.star.active{color:var(--gold);transform:scale(1.12);}
+.score-display{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:var(--cyan);min-width:32px;}
+.obs-field{width:100%;margin-top:12px;background:rgba(10,22,40,.8);border:1px solid var(--border);border-radius:6px;padding:9px 12px;color:var(--text);font-family:'Source Sans 3',sans-serif;font-size:12px;resize:vertical;min-height:56px;outline:none;transition:border-color .2s;}
+.obs-field:focus{border-color:var(--cyan);}
+.obs-field::placeholder{color:var(--textdim);}
+
+/* RESULTADO + CHART */
+.resultado-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:28px;margin-bottom:20px;position:relative;overflow:hidden;}
+.resultado-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--blue),var(--cyan),var(--blue));}
+.resultado-layout{display:grid;grid-template-columns:1fr 340px;gap:28px;align-items:start;}
+.resultado-left{}
+.resultado-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;}
+.res-item{background:rgba(10,22,40,.7);border:1px solid var(--border);border-radius:8px;padding:14px;text-align:center;}
+.res-item .res-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--textdim);margin-bottom:6px;}
+.res-item .res-val{font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:700;color:var(--cyan2);}
+.res-item .res-sub{font-size:10px;color:var(--textdim);margin-top:3px;}
+.progress-bar{height:4px;background:rgba(255,255,255,.08);border-radius:2px;margin-bottom:6px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--blue),var(--cyan2));transition:width .4s ease;}
+.progress-label{font-size:10px;color:var(--textdim);text-align:right;font-family:'Rajdhani',sans-serif;letter-spacing:1px;margin-bottom:18px;}
+
+/* CHART PANEL */
+.chart-panel{background:rgba(10,22,40,.8);border:1px solid var(--border);border-radius:10px;padding:18px;text-align:center;}
+.chart-title{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);margin-bottom:14px;}
+.chart-wrap{position:relative;width:100%;max-width:280px;margin:0 auto;}
+
+/* CLASSIFICAÇÃO */
+.class-section{margin-bottom:20px;}
+.class-section h3{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--textdim);margin-bottom:12px;}
+.class-options{display:flex;gap:10px;flex-wrap:wrap;}
+.class-btn{padding:9px 18px;border-radius:7px;border:1.5px solid;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .2s;background:transparent;}
+.class-btn.opt-reprovado{border-color:#e53e3e;color:#e53e3e;}
+.class-btn.opt-banco{border-color:var(--gold);color:var(--gold);}
+.class-btn.opt-proxima{border-color:var(--cyan);color:var(--cyan);}
+.class-btn.opt-aprovado{border-color:#48bb78;color:#48bb78;}
+.class-btn.opt-reprovado.selected{background:#e53e3e;color:#fff;box-shadow:0 0 18px rgba(229,62,62,.4);}
+.class-btn.opt-banco.selected{background:var(--gold);color:#000;box-shadow:0 0 18px rgba(244,185,66,.4);}
+.class-btn.opt-proxima.selected{background:var(--cyan);color:#000;box-shadow:0 0 18px rgba(0,180,216,.4);}
+.class-btn.opt-aprovado.selected{background:#48bb78;color:#000;box-shadow:0 0 18px rgba(72,187,120,.4);}
+
+/* VERDICT */
+.verdict{text-align:center;padding:20px;border-radius:10px;border:2px solid;margin-bottom:20px;transition:all .3s;display:none;}
+.verdict.show{display:block;}
+.verdict .v-icon{font-size:38px;margin-bottom:6px;}
+.verdict .v-title{font-family:'Rajdhani',sans-serif;font-size:24px;font-weight:700;letter-spacing:2px;}
+.verdict .v-sub{font-size:12px;color:var(--textdim);margin-top:3px;}
+.verdict.approved{border-color:#48bb78;background:rgba(72,187,120,.08);}
+.verdict.approved .v-title{color:#48bb78;}
+.verdict.reproved{border-color:#e53e3e;background:rgba(229,62,62,.08);}
+.verdict.reproved .v-title{color:#e53e3e;}
+.verdict.banco{border-color:var(--gold);background:rgba(244,185,66,.08);}
+.verdict.banco .v-title{color:var(--gold);}
+.verdict.proxima{border-color:var(--cyan);background:rgba(0,180,216,.08);}
+.verdict.proxima .v-title{color:var(--cyan);}
+
+/* BUTTONS */
+.btn-row{display:flex;gap:12px;flex-wrap:wrap;}
+.btn{padding:12px 26px;border-radius:8px;border:none;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:7px;}
+.btn-primary{background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff;box-shadow:0 4px 18px rgba(0,180,216,.3);}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 26px rgba(0,180,216,.45);}
+.btn-pdf{background:linear-gradient(135deg,#8b1a1a,#c0392b);color:#fff;box-shadow:0 4px 16px rgba(192,57,43,.3);}
+.btn-pdf:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(192,57,43,.45);}
+.btn-secondary{background:transparent;border:1.5px solid var(--border);color:var(--textdim);}
+.btn-secondary:hover{border-color:var(--cyan);color:var(--cyan);}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;right:28px;background:rgba(15,32,64,.95);border:1px solid var(--cyan);border-radius:8px;padding:12px 20px;font-family:'Rajdhani',sans-serif;font-size:14px;color:var(--cyan2);letter-spacing:1px;z-index:9999;transform:translateY(60px);opacity:0;transition:all .3s;}
+.toast.show{transform:translateY(0);opacity:1;}
+
+/* PRINT / PDF */
+@media print{
+  @page{size:A4 portrait;margin:10mm 13mm;}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}
+  body{background:#0a1628!important;background-image:none!important;font-size:10px;}
+  header{background:linear-gradient(135deg,#0a1628,#0d1e3a,#0a1628)!important;border-bottom:2px solid #00b4d8!important;}
+  .header-inner{padding:14px 18px!important;}
+  .logo-box{width:48px;height:48px;font-size:14px!important;}
+  .header-titles h1{font-size:20px!important;}
+  main{padding:12px 18px!important;}
+  .card,.q-card,.resultado-card{background:rgba(15,32,64,.95)!important;border:1px solid rgba(0,180,216,.35)!important;break-inside:avoid;}
+  .q-card{margin-bottom:8px!important;padding:12px!important;}
+  .card{margin-bottom:10px!important;padding:14px!important;}
+  .btn-row,.tools-bar,.obs-field,.field-group input{display:none!important;}
+  .print-field,.print-obs{display:block!important;}
+  .print-field{font-size:13px;color:var(--text);padding:6px 0;border-bottom:1px solid var(--border);min-height:20px;}
+  .print-obs{font-size:12px;color:var(--textdim);margin-top:8px;padding:7px 10px;border-left:2px solid rgba(0,180,216,.3);font-style:italic;}
+  .stars .star{font-size:18px!important;}
+  .resultado-layout{grid-template-columns:1fr 260px!important;}
+  .class-btn:not(.selected){display:none!important;}
+  .chart-wrap{max-width:220px!important;}
+}
+
+/* RESPONSIVE */
+@media(max-width:700px){
+  .info-grid{grid-template-columns:1fr;}
+  .resultado-layout{grid-template-columns:1fr;}
+  .resultado-grid{grid-template-columns:1fr 1fr;}
+  .header-inner{flex-wrap:wrap;}
+  .badge-process{margin-left:0;}
+  .btn-row,.tools-bar{flex-direction:column;}
+  .btn,.btn-tool{justify-content:center;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo-box">LW</div>
+    <div class="header-titles">
+      <h1>LW <span>Tecnologia</span></h1>
+      <p>Recursos Humanos · Processo Seletivo</p>
+    </div>
+    <div class="badge-process">🔷 Processo<br>Seletivo</div>
+  </div>
+</header>
+
+<main>
+
+<!-- CANDIDATO -->
+<div class="sec-label">Identificação do Candidato</div>
+<div class="card">
+  <div class="info-grid">
+    <div class="field-group" style="grid-column:1/-1">
+      <label>Nome Completo</label>
+      <input type="text" id="nome" placeholder="Nome completo do candidato...">
+      <div class="print-field" id="pNome"></div>
+    </div>
+    <div class="field-group">
+      <label>Vaga Pretendida</label>
+      <input type="text" id="vaga" value="Assistente / Analista de Suporte Técnico">
+      <div class="print-field" id="pVaga"></div>
+    </div>
+    <div class="field-group">
+      <label>Data da Entrevista</label>
+      <input type="date" id="data">
+      <div class="print-field" id="pData"></div>
+    </div>
+    <div class="field-group">
+      <label>Área / Setor</label>
+      <input type="text" id="setor" value="TI — Service Desk / Suporte Técnico">
+      <div class="print-field" id="pSetor"></div>
+    </div>
+    <div class="field-group">
+      <label>Entrevistador(a)</label>
+      <input type="text" id="entrevistador" placeholder="Nome do entrevistador...">
+      <div class="print-field" id="pEntrev"></div>
+    </div>
+  </div>
+</div>
+
+<!-- IMPORTAR / BAIXAR MODELO -->
+<div class="sec-label">Personalizar Perguntas</div>
+<div class="tools-bar">
+  <span class="tools-bar-label">📄 Modelo de Perguntas</span>
+  <button class="btn-tool btn-dl" onclick="baixarModelo()">⬇ Baixar Modelo .xlsx</button>
+  <button class="btn-tool btn-upload" onclick="document.getElementById('fileInput').click()">📂 Importar Planilha</button>
+  <input type="file" id="fileInput" accept=".xlsx,.xls" onchange="importarPlanilha(event)">
+  <span class="upload-status" id="uploadStatus">Nenhum arquivo importado</span>
+</div>
+
+<!-- PERGUNTAS (geradas dinamicamente) -->
+<div class="sec-label">Avaliação Técnica e Comportamental</div>
+<div id="questionsContainer"></div>
+
+<!-- RESULTADO -->
+<div class="sec-label">Resultado da Avaliação</div>
+<div class="resultado-card">
+
+  <div class="resultado-layout">
+    <div class="resultado-left">
+
+      <div style="margin-bottom:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span style="font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--textdim)">Pontuação Total</span>
+          <span id="totalLabel" style="font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:var(--cyan2)">0 / 0</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
+        <div class="progress-label" id="progPct">0%</div>
+      </div>
+
+      <div class="resultado-grid">
+        <div class="res-item">
+          <div class="res-label">Pontuação</div>
+          <div class="res-val" id="resTotal">0</div>
+          <div class="res-sub" id="resSubTotal">de 0 pts</div>
+        </div>
+        <div class="res-item">
+          <div class="res-label">Média</div>
+          <div class="res-val" id="resMedia">–</div>
+          <div class="res-sub">de 5.0 máx</div>
+        </div>
+        <div class="res-item">
+          <div class="res-label">Avaliadas</div>
+          <div class="res-val" id="resRespondidas">0</div>
+          <div class="res-sub" id="resSubResp">de 0</div>
+        </div>
+      </div>
+
+      <div class="class-section">
+        <h3>Classificação Final</h3>
+        <div class="class-options">
+          <button class="class-btn opt-reprovado" onclick="setClass('reprovado')">✗ Não Aprovado</button>
+          <button class="class-btn opt-banco" onclick="setClass('banco')">◎ Banco de Talentos</button>
+          <button class="class-btn opt-proxima" onclick="setClass('proxima')">→ Próxima Etapa</button>
+          <button class="class-btn opt-aprovado" onclick="setClass('aprovado')">✓ Aprovado – Proposta</button>
+        </div>
+      </div>
+
+      <div class="verdict" id="verdict">
+        <div class="v-icon" id="vIcon"></div>
+        <div class="v-title" id="vTitle"></div>
+        <div class="v-sub" id="vSub"></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="calcular()">⟳ Calcular Resultado</button>
+        <button class="btn btn-pdf" onclick="exportarPDF()">⬇ Exportar PDF</button>
+        <button class="btn btn-secondary" onclick="limpar()">↺ Limpar</button>
+      </div>
+
+    </div>
+
+    <!-- GRÁFICO PIZZA -->
+    <div class="chart-panel">
+      <div class="chart-title">Skills do Candidato</div>
+      <div class="chart-wrap">
+        <canvas id="skillsChart"></canvas>
+      </div>
+      <div id="chartLegend" style="margin-top:12px;font-size:11px;color:var(--textdim);text-align:left;"></div>
+    </div>
+
+  </div>
+</div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// DEFAULT QUESTIONS
+// ═══════════════════════════════════════════════════════
+const DEFAULT_QUESTIONS = [
+  { id:1, cat:"Gestão de Tickets e SLA",           q:"Descreva sua experiência com ferramentas de gerenciamento de tickets. Como você prioriza chamados e controla prazos de SLA?",         comps:["Organização de fila","Ferramentas ITSM","Priorização por impacto","Indicadores"] },
+  { id:2, cat:"Banco de Dados e SQL",               q:"Qual sua experiência com banco de dados? Já utilizou consultas SQL para análise ou resolução de chamados? Cite um exemplo prático.", comps:["SELECT/JOIN/UPDATE","Capacidade analítica","Segurança de dados","Apoio a sistemas"] },
+  { id:3, cat:"Resolução de Problemas Técnicos",   q:"Relate um incidente técnico complexo que você solucionou. Como identificou a causa raiz e quais etapas seguiu?",                    comps:["Diagnóstico estruturado","Raciocínio lógico","Troubleshooting","Autonomia"] },
+  { id:4, cat:"Atendimento ao Usuário",             q:"Como você conduz atendimentos com usuários insatisfeitos ou com baixo conhecimento técnico?",                                        comps:["Comunicação clara","Empatia","Postura profissional","Gestão de conflitos"] },
+  { id:5, cat:"Organização e Documentação",         q:"Como você garante que os tickets estejam sempre atualizados e devidamente documentados até sua conclusão?",                          comps:["Disciplina operacional","Registro técnico","Comprometimento","Melhoria contínua"] },
+];
+
+let questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+let scores = {};
+let selectedClass = '';
+let skillChart = null;
+
+// Chart colors palette
+const CHART_COLORS = [
+  '#00d4f7','#f4b942','#27ae60','#e74c3c','#9b59b6',
+  '#3498db','#e67e22','#1abc9c','#e91e63','#ff5722'
+];
+
+// ═══════════════════════════════════════════════════════
+// RENDER QUESTIONS
+// ═══════════════════════════════════════════════════════
+function renderQuestions() {
+  const container = document.getElementById('questionsContainer');
+  container.innerHTML = '';
+  questions.forEach((q, idx) => {
+    const num = idx + 1;
+    const compsHtml = (q.comps||[]).map(c=>`<span class="comp-tag">${c}</span>`).join('');
+    const div = document.createElement('div');
+    div.className = 'q-card';
+    div.id = `q${num}`;
+    div.innerHTML = `
+      <div class="q-header">
+        <div class="q-num">${num}</div>
+        <div class="q-title">${q.cat}</div>
+      </div>
+      <div class="q-question">${q.q}</div>
+      <div class="q-competencias">${compsHtml}</div>
+      <div class="rating-row">
+        <span class="rating-label">Nota:</span>
+        <div class="stars" data-q="${num}">
+          ${[1,2,3,4,5].map(v=>`<span class="star" data-v="${v}">★</span>`).join('')}
+        </div>
+        <span class="score-display" id="score${num}">–</span>
+        <span style="font-size:11px;color:var(--textdim)">/ 5</span>
+      </div>
+      <textarea class="obs-field" id="obs${num}" placeholder="Observações sobre a resposta..."></textarea>
+      <div class="print-obs" id="pObs${num}"></div>
+    `;
+    container.appendChild(div);
+    scores[num] = 0;
+  });
+  bindStarEvents();
+  updateTotal();
+  updateChart();
+}
+
+function bindStarEvents() {
+  document.querySelectorAll('.stars').forEach(container => {
+    const q = container.dataset.q;
+    container.querySelectorAll('.star').forEach(star => {
+      star.addEventListener('click', () => {
+        const v = parseInt(star.dataset.v);
+        scores[q] = v;
+        updateStars(container, v);
+        document.getElementById('score'+q).textContent = v;
+        updateTotal();
+        updateChart();
+      });
+      star.addEventListener('mouseenter', () => {
+        const v = parseInt(star.dataset.v);
+        container.querySelectorAll('.star').forEach(s => {
+          s.style.color = parseInt(s.dataset.v) <= v ? 'var(--gold)' : 'rgba(255,255,255,0.15)';
+        });
+      });
+    });
+    container.addEventListener('mouseleave', () => updateStars(container, scores[q]||0));
+  });
+}
+
+function updateStars(container, v) {
+  container.querySelectorAll('.star').forEach(s => {
+    const active = parseInt(s.dataset.v) <= v;
+    s.classList.toggle('active', active);
+    s.style.color = active ? 'var(--gold)' : 'rgba(255,255,255,0.15)';
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// TOTALS
+// ═══════════════════════════════════════════════════════
+function updateTotal() {
+  const n = questions.length;
+  const max = n * 5;
+  const vals = Object.values(scores).map(Number).filter(v => v > 0);
+  const total = vals.reduce((a,b)=>a+b,0);
+  const pct = max > 0 ? Math.round((total/max)*100) : 0;
+
+  document.getElementById('resTotal').textContent = total;
+  document.getElementById('totalLabel').textContent = `${total} / ${max}`;
+  document.getElementById('resSubTotal').textContent = `de ${max} pts`;
+  document.getElementById('resMedia').textContent = vals.length ? (total/vals.length).toFixed(1) : '–';
+  document.getElementById('resRespondidas').textContent = vals.length;
+  document.getElementById('resSubResp').textContent = `de ${n}`;
+  document.getElementById('progFill').style.width = pct+'%';
+  document.getElementById('progPct').textContent = pct+'%';
+}
+
+// ═══════════════════════════════════════════════════════
+// PIZZA CHART
+// ═══════════════════════════════════════════════════════
+function updateChart() {
+  const labels = questions.map((q,i) => q.cat);
+  const data   = questions.map((q,i) => scores[i+1] || 0);
+  const colors = CHART_COLORS.slice(0, labels.length);
+
+  if (skillChart) { skillChart.destroy(); skillChart = null; }
+
+  const ctx = document.getElementById('skillsChart').getContext('2d');
+  skillChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels,
+      datasets: [{
+        data,
+        backgroundColor: colors.map(c => c+'BB'),
+        borderColor: colors,
+        borderWidth: 2,
+        hoverOffset: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      cutout: '52%',
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => ` ${ctx.label}: ${ctx.parsed} pts`
+          },
+          backgroundColor: 'rgba(10,22,40,0.95)',
+          borderColor: '#00b4d8',
+          borderWidth: 1,
+          titleColor: '#00d4f7',
+          bodyColor: '#c8d6e8',
+          padding: 10
+        }
+      }
+    }
+  });
+
+  // Custom legend
+  const legend = document.getElementById('chartLegend');
+  legend.innerHTML = labels.map((l,i) => {
+    const short = l.length > 24 ? l.substring(0,22)+'…' : l;
+    return `<div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;">
+      <span style="width:10px;height:10px;border-radius:2px;background:${colors[i]};flex-shrink:0;display:inline-block;"></span>
+      <span style="flex:1;">${short}</span>
+      <span style="font-family:'Rajdhani',sans-serif;color:var(--cyan);font-weight:700;">${scores[i+1]||0}</span>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// CLASSIFICATION
+// ═══════════════════════════════════════════════════════
+function setClass(cls) {
+  selectedClass = cls;
+  document.querySelectorAll('.class-btn').forEach(b => b.classList.remove('selected'));
+  const map = {reprovado:'opt-reprovado',banco:'opt-banco',proxima:'opt-proxima',aprovado:'opt-aprovado'};
+  document.querySelector('.'+map[cls]).classList.add('selected');
+  mostrarVeredicto(cls);
+}
+
+function calcular() {
+  const n = questions.length;
+  const max = n * 5;
+  const total = Object.values(scores).map(Number).reduce((a,b)=>a+b,0);
+  const pct = max > 0 ? (total/max)*100 : 0;
+  if (!selectedClass) {
+    if (pct >= 80) setClass('aprovado');
+    else if (pct >= 60) setClass('proxima');
+    else if (pct >= 40) setClass('banco');
+    else setClass('reprovado');
+  } else {
+    mostrarVeredicto(selectedClass);
+  }
+}
+
+function mostrarVeredicto(cls) {
+  const el = document.getElementById('verdict');
+  el.className = 'verdict show';
+  const cfg = {
+    aprovado:{ cls:'approved', icon:'🏆', title:'APROVADO – PROPOSTA',     sub:'Candidato aprovado. Prosseguir com proposta.' },
+    proxima: { cls:'proxima',  icon:'🎯', title:'APROVADO – PRÓXIMA ETAPA',sub:'Encaminhar para a próxima fase do processo.' },
+    banco:   { cls:'banco',    icon:'📋', title:'BANCO DE TALENTOS',        sub:'Candidato mantido em banco de talentos.' },
+    reprovado:{cls:'reproved', icon:'✗',  title:'NÃO APROVADO',             sub:'Candidato não atingiu os critérios mínimos.' }
+  };
+  const c = cfg[cls];
+  el.classList.add(c.cls);
+  document.getElementById('vIcon').textContent = c.icon;
+  document.getElementById('vTitle').textContent = c.title;
+  document.getElementById('vSub').textContent = c.sub;
+  el.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+// ═══════════════════════════════════════════════════════
+// DOWNLOAD MODELO XLSX (embedded base64)
+// ═══════════════════════════════════════════════════════
+const XLSX_B64 = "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";
+
+function baixarModelo() {
+  const bin = atob(XLSX_B64);
+  const arr = new Uint8Array(bin.length);
+  for (let i=0; i<bin.length; i++) arr[i] = bin.charCodeAt(i);
+  const blob = new Blob([arr], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'LW_Tecnologia_Modelo_Entrevista.xlsx';
+  a.click(); URL.revokeObjectURL(url);
+  showToast('✓ Modelo baixado com sucesso!');
+}
+
+// ═══════════════════════════════════════════════════════
+// IMPORT XLSX
+// ═══════════════════════════════════════════════════════
+function importarPlanilha(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const status = document.getElementById('uploadStatus');
+  status.className = 'upload-status';
+  status.textContent = '⏳ Processando...';
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const wb = XLSX.read(data, {type:'array'});
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:''});
+
+      // Find header row (look for "Pergunta" or "Categoria")
+      let startRow = -1;
+      for (let i=0; i<rows.length; i++) {
+        const row = rows[i].map(c => String(c).toLowerCase());
+        if (row.some(c => c.includes('pergunta') || c.includes('categoria'))) {
+          startRow = i + 1; break;
+        }
+      }
+      if (startRow === -1) { startRow = 6; } // default: data starts at row 7 (index 6)
+
+      const imported = [];
+      for (let i = startRow; i < rows.length; i++) {
+        const row = rows[i];
+        const cat  = String(row[1]||'').trim();
+        const q    = String(row[2]||'').trim();
+        const comp = String(row[3]||'').trim();
+        if (!cat && !q) continue;
+        const comps = comp ? comp.split(/[;,]/).map(s=>s.trim()).filter(Boolean) : [];
+        imported.push({ id: imported.length+1, cat: cat||'Pergunta '+(imported.length+1), q: q||'(sem texto)', comps });
+      }
+
+      if (imported.length === 0) {
+        status.className = 'upload-status err';
+        status.textContent = '✗ Nenhuma pergunta encontrada no arquivo.';
+        return;
+      }
+
+      questions = imported;
+      scores = {};
+      selectedClass = '';
+      document.querySelectorAll('.class-btn').forEach(b=>b.classList.remove('selected'));
+      document.getElementById('verdict').className = 'verdict';
+      renderQuestions();
+      status.className = 'upload-status ok';
+      status.textContent = `✓ ${imported.length} pergunta(s) importada(s) com sucesso!`;
+      showToast(`✓ ${imported.length} perguntas carregadas!`);
+    } catch(err) {
+      status.className = 'upload-status err';
+      status.textContent = '✗ Erro ao processar arquivo: '+err.message;
+    }
+  };
+  reader.readAsArrayBuffer(file);
+  event.target.value = '';
+}
+
+// ═══════════════════════════════════════════════════════
+// PDF EXPORT
+// ═══════════════════════════════════════════════════════
+function exportarPDF() {
+  const fieldMap = {pNome:'nome',pVaga:'vaga',pSetor:'setor',pEntrev:'entrevistador'};
+  for (const [pId, iId] of Object.entries(fieldMap)) {
+    const el = document.getElementById(pId);
+    if (el) el.textContent = document.getElementById(iId).value || '—';
+  }
+  const dataEl = document.getElementById('pData');
+  const dataVal = document.getElementById('data').value;
+  if (dataEl && dataVal) {
+    const [y,m,d] = dataVal.split('-');
+    dataEl.textContent = `${d}/${m}/${y}`;
+  } else if (dataEl) { dataEl.textContent = '—'; }
+
+  for (let i=1; i<=questions.length; i++) {
+    const obs = document.getElementById('obs'+i)?.value.trim();
+    const pObs = document.getElementById('pObs'+i);
+    if (pObs) pObs.textContent = obs || '';
+  }
+
+  const nome = document.getElementById('nome').value || 'candidato';
+  const orig = document.title;
+  document.title = 'LW_Tecnologia_Entrevista_' + nome.replace(/[^a-zA-Z0-9 ]/g,'').trim().replace(/ /g,'_').substring(0,30);
+  window.print();
+  setTimeout(()=>{ document.title = orig; }, 1000);
+}
+
+// ═══════════════════════════════════════════════════════
+// CLEAR
+// ═══════════════════════════════════════════════════════
+function limpar() {
+  if (!confirm('Deseja limpar todos os dados da avaliação?')) return;
+  ['nome','vaga','data','setor','entrevistador'].forEach(id=>{
+    const el = document.getElementById(id);
+    if (el) el.value='';
+  });
+  document.getElementById('vaga').value='Assistente / Analista de Suporte Técnico';
+  document.getElementById('setor').value='TI — Service Desk / Suporte Técnico';
+  questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+  scores = {};
+  selectedClass = '';
+  document.getElementById('uploadStatus').textContent='Nenhum arquivo importado';
+  document.getElementById('uploadStatus').className='upload-status';
+  document.getElementById('verdict').className='verdict';
+  document.querySelectorAll('.class-btn').forEach(b=>b.classList.remove('selected'));
+  renderQuestions();
+  showToast('↺ Formulário limpo!');
+}
+
+// ═══════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+renderQuestions();
+</script>
+</body>
+</html>
